@@ -1,0 +1,1082 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% if profile %}{{ profile.name }}{% else %}Lale Kamacı{% endif %} — Developer</title>
+  {% load static %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #0d0d0d;
+      --paper: #f5f0e8;
+      --cream: #ede8dc;
+      --accent: #c84b2f;
+      --accent2: #2f6bc8;
+      --muted: #7a7060;
+      --border: #d5cfc0;
+      --serif: 'Playfair Display', Georgia, serif;
+      --mono: 'DM Mono', monospace;
+      --sans: 'DM Sans', sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--paper);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 300;
+      line-height: 1.7;
+      overflow-x: hidden;
+    }
+
+    /* ─── NOISE TEXTURE OVERLAY ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1.2rem 4rem;
+      background: rgba(245,240,232,0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-logo {
+      font-family: var(--serif);
+      font-size: 1.1rem;
+      font-style: italic;
+      color: var(--ink);
+      text-decoration: none;
+      letter-spacing: 0.02em;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 2.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--accent); }
+
+    /* ─── HERO ─── */
+    .hero {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding-top: 5rem;
+    }
+
+    .hero-left {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 6rem 4rem 6rem 4rem;
+      position: relative;
+    }
+
+    .hero-left::after {
+      content: '';
+      position: absolute;
+      right: 0; top: 10%; bottom: 10%;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .hero-tag {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .hero-tag::before {
+      content: '';
+      width: 2rem;
+      height: 1px;
+      background: var(--accent);
+    }
+
+    .hero-name {
+      font-family: var(--serif);
+      font-size: clamp(3rem, 6vw, 5.5rem);
+      font-weight: 400;
+      line-height: 1.05;
+      margin-bottom: 0.3rem;
+    }
+
+    .hero-name em {
+      font-style: italic;
+      color: var(--accent);
+    }
+
+    .hero-title {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 2rem;
+      margin-top: 0.5rem;
+    }
+
+    .hero-bio {
+      font-size: 1rem;
+      color: var(--muted);
+      max-width: 42ch;
+      line-height: 1.8;
+      margin-bottom: 3rem;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.85rem 2rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      text-decoration: none;
+      transition: all 0.25s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent);
+    }
+
+    .btn-outline {
+      background: transparent;
+      color: var(--ink);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover {
+      border-color: var(--ink);
+    }
+
+    .hero-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6rem 4rem;
+      position: relative;
+      background: var(--cream);
+    }
+
+    .hero-visual {
+      position: relative;
+      width: 320px;
+      height: 420px;
+    }
+
+    .hero-img-frame {
+      width: 100%;
+      height: 100%;
+      background: var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-img-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: grayscale(20%);
+    }
+
+    .hero-img-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--cream) 0%, var(--border) 100%);
+      color: var(--muted);
+      font-family: var(--serif);
+      font-size: 5rem;
+      font-style: italic;
+    }
+
+    .hero-visual-label {
+      position: absolute;
+      bottom: -1.5rem;
+      right: -1.5rem;
+      background: var(--accent);
+      color: white;
+      padding: 1rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .hero-scroll-hint {
+      position: absolute;
+      bottom: 2rem;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      animation: bob 2s ease-in-out infinite;
+    }
+
+    .hero-scroll-hint::after {
+      content: '';
+      width: 1px;
+      height: 2rem;
+      background: var(--muted);
+    }
+
+    @keyframes bob {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(6px); }
+    }
+
+    /* ─── SECTIONS ─── */
+    section {
+      padding: 7rem 4rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 1.5rem;
+      margin-bottom: 4rem;
+    }
+
+    .section-number {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+
+    .section-title {
+      font-family: var(--serif);
+      font-size: clamp(2rem, 4vw, 3rem);
+      font-weight: 400;
+      line-height: 1.1;
+    }
+
+    .section-title em { font-style: italic; }
+
+    .section-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* ─── SKILLS ─── */
+    #skills { background: var(--cream); }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2rem;
+    }
+
+    .skill-category {
+      padding: 2rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+    }
+
+    .skill-cat-title {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 1.5rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .skill-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+
+    .skill-name {
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .skill-bar-wrap {
+      width: 100px;
+      height: 2px;
+      background: var(--border);
+    }
+
+    .skill-bar {
+      height: 100%;
+      background: var(--ink);
+      transform-origin: left;
+      animation: growBar 1s ease-out forwards;
+    }
+
+    @keyframes growBar {
+      from { transform: scaleX(0); }
+      to { transform: scaleX(1); }
+    }
+
+    /* ─── EXPERIENCE ─── */
+    .timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 0.5rem; bottom: 0;
+      width: 1px;
+      background: var(--border);
+    }
+
+    .timeline-item {
+      position: relative;
+      padding-bottom: 3.5rem;
+      padding-left: 2rem;
+    }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -2rem;
+      top: 0.55rem;
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--accent);
+      box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--accent);
+    }
+
+    .timeline-item.current::before {
+      background: var(--accent);
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { box-shadow: 0 0 0 3px var(--paper), 0 0 0 4px var(--accent); }
+      50% { box-shadow: 0 0 0 3px var(--paper), 0 0 0 7px rgba(200,75,47,0.3); }
+    }
+
+    .timeline-date {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin-bottom: 0.4rem;
+    }
+
+    .timeline-position {
+      font-family: var(--serif);
+      font-size: 1.4rem;
+      font-weight: 400;
+      margin-bottom: 0.2rem;
+    }
+
+    .timeline-company {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      color: var(--accent);
+      letter-spacing: 0.05em;
+      margin-bottom: 0.8rem;
+    }
+
+    .timeline-desc {
+      font-size: 0.92rem;
+      color: var(--muted);
+      max-width: 65ch;
+    }
+
+    /* ─── EDUCATION ─── */
+    #education { background: var(--cream); }
+
+    .education-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .edu-card {
+      padding: 2rem;
+      background: var(--paper);
+      border: 1px solid var(--border);
+      transition: transform 0.2s, border-color 0.2s;
+    }
+
+    .edu-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--ink);
+    }
+
+    .edu-degree {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--accent);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.5rem;
+    }
+
+    .edu-field {
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .edu-school {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .edu-years {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 1rem;
+    }
+
+    /* ─── PROJECTS ─── */
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .project-card {
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: all 0.25s;
+      position: relative;
+    }
+
+    .project-card:hover {
+      border-color: var(--ink);
+      transform: translateY(-4px);
+      box-shadow: 6px 6px 0 var(--ink);
+    }
+
+    .project-card.featured::before {
+      content: 'Öne Çıkan';
+      position: absolute;
+      top: 1rem; right: 1rem;
+      font-family: var(--mono);
+      font-size: 0.6rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      background: var(--accent);
+      color: white;
+      padding: 0.3rem 0.6rem;
+      z-index: 1;
+    }
+
+    .project-img {
+      width: 100%;
+      height: 180px;
+      background: linear-gradient(135deg, var(--cream) 0%, var(--border) 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--muted);
+      overflow: hidden;
+    }
+
+    .project-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .project-body {
+      padding: 1.75rem;
+    }
+
+    .project-title {
+      font-family: var(--serif);
+      font-size: 1.3rem;
+      margin-bottom: 0.6rem;
+    }
+
+    .project-desc {
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-bottom: 1.2rem;
+      line-height: 1.7;
+    }
+
+    .project-techs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tech-tag {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.06em;
+      padding: 0.25rem 0.6rem;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    .project-links {
+      display: flex;
+      gap: 1rem;
+    }
+
+    .project-links a {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--ink);
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: color 0.2s;
+    }
+
+    .project-links a:hover { color: var(--accent); }
+
+    /* ─── CONTACT ─── */
+    #contact { background: var(--ink); color: var(--paper); }
+
+    #contact .section-title { color: var(--paper); }
+    #contact .section-number { color: var(--accent); }
+    #contact .section-line { background: rgba(255,255,255,0.1); }
+
+    .contact-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.4fr;
+      gap: 5rem;
+    }
+
+    .contact-info h3 {
+      font-family: var(--serif);
+      font-size: 1.8rem;
+      font-weight: 400;
+      font-style: italic;
+      margin-bottom: 1.5rem;
+      color: var(--paper);
+    }
+
+    .contact-info p {
+      color: rgba(245,240,232,0.6);
+      font-size: 0.95rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .contact-details {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .contact-detail {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      color: rgba(245,240,232,0.8);
+      font-size: 0.9rem;
+    }
+
+    .contact-detail span:first-child {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.1em;
+      color: var(--accent);
+      text-transform: uppercase;
+      min-width: 60px;
+    }
+
+    .social-links {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 2.5rem;
+    }
+
+    .social-links a {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.6);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .social-links a:hover { color: var(--accent); }
+
+    /* Form */
+    .contact-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2rem;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .form-field label {
+      font-family: var(--mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(245,240,232,0.5);
+    }
+
+    .form-field input,
+    .form-field textarea {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      color: var(--paper);
+      padding: 0.85rem 1rem;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.2s;
+      resize: none;
+    }
+
+    .form-field input:focus,
+    .form-field textarea:focus {
+      border-color: var(--accent);
+    }
+
+    .form-field input::placeholder,
+    .form-field textarea::placeholder {
+      color: rgba(245,240,232,0.25);
+    }
+
+    .btn-send {
+      background: var(--accent);
+      color: white;
+      border: none;
+      padding: 1rem 2.5rem;
+      font-family: var(--mono);
+      font-size: 0.75rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.2s;
+      align-self: flex-start;
+    }
+
+    .btn-send:hover { background: #a33a22; }
+
+    /* ─── MESSAGES ─── */
+    .messages {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .message {
+      padding: 1rem 1.5rem;
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      animation: slideIn 0.3s ease;
+    }
+
+    .message.success { background: #2d6a4f; color: white; }
+    .message.error { background: var(--accent); color: white; }
+
+    @keyframes slideIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: #060606;
+      color: rgba(245,240,232,0.3);
+      padding: 2rem 4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 900px) {
+      nav { padding: 1rem 2rem; }
+      .nav-links { display: none; }
+      .hero { grid-template-columns: 1fr; }
+      .hero-left { padding: 6rem 2rem 3rem; }
+      .hero-left::after { display: none; }
+      .hero-right { padding: 3rem 2rem; }
+      section { padding: 5rem 2rem; }
+      .contact-layout { grid-template-columns: 1fr; gap: 3rem; }
+      .form-row { grid-template-columns: 1fr; }
+      footer { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+{% if messages %}
+<div class="messages">
+  {% for message in messages %}
+  <div class="message {{ message.tags }}">{{ message }}</div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#hero">{% if profile %}{{ profile.name }}{% else %}Lale Kamacı{% endif %}</a>
+  <ul class="nav-links">
+    <li><a href="#skills">Yetenekler</a></li>
+    <li><a href="#experience">Deneyim</a></li>
+    <li><a href="#education">Eğitim</a></li>
+    <li><a href="#projects">Projeler</a></li>
+    <li><a href="#contact">İletişim</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero" class="hero">
+  <div class="hero-left">
+    <div class="hero-tag">Portföy & CV</div>
+    <h1 class="hero-name">
+      {% if profile %}
+        {{ profile.name|truncatewords:1 }}<br><em>{{ profile.name|slice:"5:" }}</em>
+      {% else %}
+        Lale<br><em>Kamacı</em>
+      {% endif %}
+    </h1>
+    <p class="hero-title">{% if profile %}{{ profile.title }}{% else %}Full Stack Developer{% endif %}</p>
+    <p class="hero-bio">{% if profile %}{{ profile.bio }}{% else %}Merhaba! Ben Lale. Yazılım dünyasına olan tutkumla kullanıcı odaklı web uygulamaları geliştiriyorum.{% endif %}</p>
+    <div class="hero-cta">
+      <a href="#contact" class="btn btn-primary">Benimle Konuş</a>
+      {% if profile and profile.cv_file %}
+      <a href="{{ profile.cv_file.url }}" class="btn btn-outline" download>CV İndir</a>
+      {% else %}
+      <a href="#projects" class="btn btn-outline">Projelerimi Gör</a>
+      {% endif %}
+    </div>
+  </div>
+  <div class="hero-right">
+    <div class="hero-visual">
+      <div class="hero-img-frame">
+        {% if profile and profile.avatar %}
+        <img src="{{ profile.avatar.url }}" alt="{{ profile.name }}">
+        {% else %}
+        <div class="hero-img-placeholder">LK</div>
+        {% endif %}
+      </div>
+      <div class="hero-visual-label">{% if profile %}{{ profile.location }}{% else %}İstanbul, TR{% endif %}</div>
+    </div>
+    <div class="hero-scroll-hint">Kaydır</div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-header">
+    <span class="section-number">01</span>
+    <h2 class="section-title">Yetenek<em>lerim</em></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="skills-grid">
+    {% if skill_categories.frontend %}
+    <div class="skill-category">
+      <div class="skill-cat-title">Frontend</div>
+      {% for skill in skill_categories.frontend %}
+      <div class="skill-item">
+        <span class="skill-name">{{ skill.icon }} {{ skill.name }}</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar" style="width: {{ skill.level }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if skill_categories.backend %}
+    <div class="skill-category">
+      <div class="skill-cat-title">Backend</div>
+      {% for skill in skill_categories.backend %}
+      <div class="skill-item">
+        <span class="skill-name">{{ skill.icon }} {{ skill.name }}</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar" style="width: {{ skill.level }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if skill_categories.database %}
+    <div class="skill-category">
+      <div class="skill-cat-title">Veritabanı</div>
+      {% for skill in skill_categories.database %}
+      <div class="skill-item">
+        <span class="skill-name">{{ skill.icon }} {{ skill.name }}</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar" style="width: {{ skill.level }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if skill_categories.devops %}
+    <div class="skill-category">
+      <div class="skill-cat-title">DevOps</div>
+      {% for skill in skill_categories.devops %}
+      <div class="skill-item">
+        <span class="skill-name">{{ skill.icon }} {{ skill.name }}</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar" style="width: {{ skill.level }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+    {% if skill_categories.other %}
+    <div class="skill-category">
+      <div class="skill-cat-title">Diğer</div>
+      {% for skill in skill_categories.other %}
+      <div class="skill-item">
+        <span class="skill-name">{{ skill.icon }} {{ skill.name }}</span>
+        <div class="skill-bar-wrap">
+          <div class="skill-bar" style="width: {{ skill.level }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-header">
+    <span class="section-number">02</span>
+    <h2 class="section-title">Deneyim<em>lerim</em></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="timeline">
+    {% for exp in experiences %}
+    <div class="timeline-item {% if exp.is_current %}current{% endif %}">
+      <div class="timeline-date">
+        {{ exp.start_date|date:"Y" }} — {% if exp.is_current %}Halen{% else %}{{ exp.end_date|date:"Y" }}{% endif %}
+        {% if exp.location %} · {{ exp.location }}{% endif %}
+      </div>
+      <div class="timeline-position">{{ exp.position }}</div>
+      <div class="timeline-company">{{ exp.company }}</div>
+      <p class="timeline-desc">{{ exp.description }}</p>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- EDUCATION -->
+<section id="education">
+  <div class="section-header">
+    <span class="section-number">03</span>
+    <h2 class="section-title">Eğitim<em>im</em></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="education-grid">
+    {% for edu in educations %}
+    <div class="edu-card">
+      <div class="edu-degree">{{ edu.degree }}</div>
+      <div class="edu-field">{{ edu.field }}</div>
+      <div class="edu-school">{{ edu.institution }}</div>
+      <div class="edu-years">{{ edu.start_year }} — {% if edu.is_current %}Devam Ediyor{% else %}{{ edu.end_year }}{% endif %}</div>
+      {% if edu.description %}<p style="font-size:0.83rem; color:var(--muted); margin-top:0.8rem;">{{ edu.description }}</p>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-header">
+    <span class="section-number">04</span>
+    <h2 class="section-title">Projeler<em>im</em></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="projects-grid">
+    {% for project in projects %}
+    <div class="project-card {% if project.is_featured %}featured{% endif %}">
+      <div class="project-img">
+        {% if project.image %}
+        <img src="{{ project.image.url }}" alt="{{ project.title }}">
+        {% else %}
+        🚀
+        {% endif %}
+      </div>
+      <div class="project-body">
+        <div class="project-title">{{ project.title }}</div>
+        <p class="project-desc">{{ project.description }}</p>
+        <div class="project-techs">
+          {% for tech in project.get_technologies_list %}
+          <span class="tech-tag">{{ tech }}</span>
+          {% endfor %}
+        </div>
+        <div class="project-links">
+          {% if project.live_url %}<a href="{{ project.live_url }}" target="_blank">↗ Canlı</a>{% endif %}
+          {% if project.github_url %}<a href="{{ project.github_url }}" target="_blank">⌥ GitHub</a>{% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-header">
+    <span class="section-number">05</span>
+    <h2 class="section-title">İletişim<em>e Geç</em></h2>
+    <div class="section-line"></div>
+  </div>
+  <div class="contact-layout">
+    <div class="contact-info">
+      <h3>Seninle çalışmak isterim.</h3>
+      <p>Yeni projeler, fırsatlar veya sadece merhaba demek için — her zaman buradayım.</p>
+      <div class="contact-details">
+        {% if profile %}
+        <div class="contact-detail"><span>Mail</span>{{ profile.email }}</div>
+        {% if profile.phone %}<div class="contact-detail"><span>Tel</span>{{ profile.phone }}</div>{% endif %}
+        {% if profile.location %}<div class="contact-detail"><span>Şehir</span>{{ profile.location }}</div>{% endif %}
+        {% else %}
+        <div class="contact-detail"><span>Mail</span>lale@kamaci.dev</div>
+        <div class="contact-detail"><span>Şehir</span>İstanbul</div>
+        {% endif %}
+      </div>
+      <div class="social-links">
+        {% if profile and profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank">LinkedIn</a>{% endif %}
+        {% if profile and profile.github %}<a href="{{ profile.github }}" target="_blank">GitHub</a>{% endif %}
+      </div>
+    </div>
+    <form class="contact-form" method="post" action="#contact">
+      {% csrf_token %}
+      <div class="form-row">
+        <div class="form-field">
+          <label>Adınız</label>
+          <input type="text" name="name" placeholder="Ahmet Yılmaz" required>
+        </div>
+        <div class="form-field">
+          <label>E-posta</label>
+          <input type="email" name="email" placeholder="ahmet@email.com" required>
+        </div>
+      </div>
+      <div class="form-field">
+        <label>Konu</label>
+        <input type="text" name="subject" placeholder="Proje Teklifi" required>
+      </div>
+      <div class="form-field">
+        <label>Mesaj</label>
+        <textarea name="message" rows="5" placeholder="Merhaba Lale, seninle..." required></textarea>
+      </div>
+      <button type="submit" class="btn-send">Gönder →</button>
+    </form>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 {% if profile %}{{ profile.name }}{% else %}Lale Kamacı{% endif %}. Tüm hakları saklıdır.</span>
+  <span>Django · PostgreSQL · AWS S3 · Docker</span>
+</footer>
+
+<script>
+  // Auto-hide messages
+  setTimeout(() => {
+    document.querySelectorAll('.message').forEach(m => m.style.opacity = '0');
+  }, 4000);
+
+  // Smooth nav active state
+  const sections = document.querySelectorAll('section[id]');
+  const navLinks = document.querySelectorAll('.nav-links a');
+  window.addEventListener('scroll', () => {
+    let current = '';
+    sections.forEach(s => {
+      if (window.scrollY >= s.offsetTop - 200) current = s.getAttribute('id');
+    });
+    navLinks.forEach(a => {
+      a.style.color = a.getAttribute('href') === '#' + current ? 'var(--accent)' : '';
+    });
+  });
+</script>
+</body>
+</html>

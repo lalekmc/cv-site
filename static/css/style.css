@@ -1,0 +1,20 @@
+.myHeader {
+    background-color: #000000;
+    color: #ffffff;
+    font-size: 20px;
+    font-weight: bold;
+    padding: 10px;
+    text-align: center;
+}
+
+.progress {
+    border-radius: 0;
+}
+
+.card {
+    border-radius: 0.5rem;
+}
+
+.border-start.border-4 {
+    border-left-width: 4px !important;
+}
